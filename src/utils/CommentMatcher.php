@@ -8,6 +8,7 @@ use PHPStan\Node\VirtualNode;
 use RuntimeException;
 
 use function count;
+use function spl_object_id;
 
 final class CommentMatcher
 {
@@ -25,15 +26,21 @@ final class CommentMatcher
             return [];
         }
 
-        if (
-            $node instanceof VirtualNode
-            || $node instanceof Node\Expr
-        ) {
+        if ($node instanceof VirtualNode || $node instanceof Node\MatchArm) {
             // prevent duplicate errors
             return [];
         }
 
-        foreach ($node->getComments() as $comment) {
+        if ($node instanceof Node\Expr\Match_) {
+            $comments = self::collectMatchComments($node);
+        } elseif ($node instanceof Node\Expr) {
+            // prevent duplicate errors
+            return [];
+        } else {
+            $comments = $node->getComments();
+        }
+
+        foreach ($comments as $comment) {
             $text = $comment->getText();
 
             /**
@@ -56,6 +63,44 @@ final class CommentMatcher
             }
 
             yield $comment => $matches;
+        }
+    }
+
+    /**
+     * @return list<Comment>
+     */
+    private static function collectMatchComments(Node\Expr\Match_ $node): array
+    {
+        $comments = [];
+        $seen = [];
+
+        self::appendComments($comments, $seen, $node->getComments());
+        foreach ($node->arms as $arm) {
+            self::appendComments($comments, $seen, $arm->getComments());
+            foreach ($arm->conds as $cond) {
+                self::appendComments($comments, $seen, $cond->getComments());
+            }
+            self::appendComments($comments, $seen, $arm->body->getComments());
+        }
+
+        return $comments;
+    }
+
+    /**
+     * @param iterable<Comment> $comments
+     * @param list<Comment>     $collectedComments
+     * @param array<int, true>  $seen
+     */
+    private static function appendComments(array &$collectedComments, array &$seen, iterable $comments): void
+    {
+        foreach ($comments as $comment) {
+            $commentId = spl_object_id($comment);
+            if (isset($seen[$commentId])) {
+                continue;
+            }
+
+            $seen[$commentId] = true;
+            $collectedComments[] = $comment;
         }
     }
 }

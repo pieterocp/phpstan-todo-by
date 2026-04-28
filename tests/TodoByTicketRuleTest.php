@@ -116,4 +116,19 @@ final class TodoByTicketRuleTest extends RuleTestCase
             ],
         ]);
     }
+
+    public function testMatchExpression(): void
+    {
+        if (PHP_VERSION_ID < 80000) {
+            self::markTestSkipped('Requires PHP 8.0 match expression syntax.');
+        }
+
+        $this->analyse([__DIR__ . '/data/matchExpression.php'], [
+            [
+                'Should have been resolved in APP-123: match ticket.',
+                12,
+                'See https://issue-tracker.com/APP-123',
+            ],
+        ]);
+    }
 }

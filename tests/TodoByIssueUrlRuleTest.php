@@ -56,4 +56,18 @@ final class TodoByIssueUrlRuleTest extends RuleTestCase
             __DIR__ . '/../extension.neon',
         ];
     }
+
+    public function testMatchExpression(): void
+    {
+        if (PHP_VERSION_ID < 80000) {
+            self::markTestSkipped('Requires PHP 8.0 match expression syntax.');
+        }
+
+        $this->analyse([__DIR__ . '/data/matchExpression.php'], [
+            [
+                'Should have been resolved in https://github.com/staabm/phpstan-todo-by/issues/47 : match issue.',
+                10,
+            ],
+        ]);
+    }
 }

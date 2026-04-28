@@ -149,4 +149,21 @@ final class TodoByVersionRuleTest extends RuleTestCase
             ],
         ]);
     }
+
+    public function testMatchExpression(): void
+    {
+        if (PHP_VERSION_ID < 80000) {
+            self::markTestSkipped('Requires PHP 8.0 match expression syntax.');
+        }
+
+        $this->referenceVersion = '0.1';
+
+        $this->analyse([__DIR__ . '/data/matchExpression.php'], [
+            [
+                'Version requirement <1.0.0 satisfied: match version.',
+                9,
+                "Calculated reference version is '0.1.0.0'.\n\n   See also:\n https://github.com/staabm/phpstan-todo-by#reference-version",
+            ],
+        ]);
+    }
 }

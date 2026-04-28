@@ -213,4 +213,20 @@ final class TodoByDateRuleTest extends RuleTestCase
             ],
         ]);
     }
+
+    public function testMatchExpression(): void
+    {
+        if (PHP_VERSION_ID < 80000) {
+            self::markTestSkipped('Requires PHP 8.0 match expression syntax.');
+        }
+
+        $this->referenceTime = 'now';
+
+        $this->analyse([__DIR__ . '/data/matchExpression.php'], [
+            [
+                'Expired on 2023-12-14: match date.',
+                8,
+            ],
+        ]);
+    }
 }
